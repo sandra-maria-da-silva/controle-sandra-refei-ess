@@ -1,0 +1,260 @@
+export default function ControleSandraRefeicoes() {
+  const [pedidos, setPedidos] = React.useState([]);
+  const [cliente, setCliente] = React.useState("");
+  const [almoco, setAlmoco] = React.useState("Almoço R$ 12");
+  const [tipo, setTipo] = React.useState("Entrega");
+  const [pagamento, setPagamento] = React.useState("Pix");
+
+  function adicionarPedido() {
+    if (!cliente) return;
+
+    const valor = almoco === "Almoço R$ 12" ? 12 : 15;
+    const taxa = tipo === "Entrega" ? 2 : 0;
+    const total = valor + taxa;
+
+    const novoPedido = {
+      id: Date.now(),
+      cliente,
+      almoco,
+      tipo,
+      pagamento,
+      taxa,
+      total,
+      horario: new Date().toLocaleTimeString("pt-BR"),
+      status: "Em preparo",
+    };
+
+    setPedidos([novoPedido, ...pedidos]);
+    setCliente("");
+  }
+
+  function atualizarStatus(id, status) {
+    setPedidos(
+      pedidos.map((pedido) =>
+        pedido.id === id ? { ...pedido, status } : pedido
+      )
+    );
+  }
+
+  function imprimirPedido(pedido) {
+    const conteudo = `
+      <div style="font-family: monospace; padding:20px;">
+        <h2>SANDRA REFEIÇÕES</h2>
+        <hr />
+        <p><strong>Cliente:</strong> ${pedido.cliente}</p>
+        <p><strong>Almoço:</strong> ${pedido.almoco}</p>
+        <p><strong>Entrega:</strong> ${pedido.tipo}</p>
+        <p><strong>Pagamento:</strong> ${pedido.pagamento}</p>
+        <p><strong>Taxa:</strong> R$ ${pedido.taxa.toFixed(2)}</p>
+        <p><strong>Total:</strong> R$ ${pedido.total.toFixed(2)}</p>
+        <p><strong>Status:</strong> ${pedido.status}</p>
+        <p><strong>Horário:</strong> ${pedido.horario}</p>
+        <hr />
+        <h3>Bom apetite 🍛</h3>
+      </div>
+    `;
+
+    const janela = window.open("", "", "width=400,height=600");
+    janela.document.write(conteudo);
+    janela.document.close();
+    janela.print();
+  }
+
+  const totalHoje = pedidos.reduce((acc, pedido) => acc + pedido.total, 0);
+
+  return (
+    <div className="min-h-screen bg-orange-50 p-6">
+      <div className="max-w-7xl mx-auto">
+
+        <div className="bg-orange-600 text-white rounded-3xl p-8 shadow-xl mb-8">
+          <h1 className="text-5xl font-black">Sandra Refeições</h1>
+          <p className="mt-2 text-lg">
+            Controle de produção diária 🍛
+          </p>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6">
+
+          <div className="bg-white rounded-3xl shadow-xl p-6 h-fit">
+            <h2 className="text-2xl font-bold text-orange-700 mb-5">
+              Novo Pedido
+            </h2>
+
+            <div className="space-y-4">
+
+              <input
+                type="text"
+                placeholder="Nome do cliente"
+                value={cliente}
+                onChange={(e) => setCliente(e.target.value)}
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              />
+
+              <select
+                value={almoco}
+                onChange={(e) => setAlmoco(e.target.value)}
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Almoço R$ 12</option>
+                <option>Almoço R$ 15</option>
+              </select>
+
+              <select
+                value={tipo}
+                onChange={(e) => setTipo(e.target.value)}
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Entrega</option>
+                <option>Retirada</option>
+              </select>
+
+              <select
+                value={pagamento}
+                onChange={(e) => setPagamento(e.target.value)}
+                className="w-full border-2 border-orange-200 rounded-2xl p-4"
+              >
+                <option>Pix</option>
+                <option>Crédito</option>
+                <option>Débito</option>
+              </select>
+
+              <button
+                onClick={adicionarPedido}
+                className="w-full bg-green-500 hover:bg-green-600 text-white font-bold p-5 rounded-2xl"
+              >
+                Adicionar Pedido
+              </button>
+
+            </div>
+          </div>
+
+          <div className="lg:col-span-2 space-y-6">
+
+            <div className="grid md:grid-cols-3 gap-4">
+
+              <div className="bg-white rounded-3xl shadow-xl p-6">
+                <p className="text-gray-500">Pedidos Hoje</p>
+                <h2 className="text-4xl font-black text-orange-700 mt-2">
+                  {pedidos.length}
+                </h2>
+              </div>
+
+              <div className="bg-white rounded-3xl shadow-xl p-6">
+                <p className="text-gray-500">Total Vendido</p>
+                <h2 className="text-4xl font-black text-green-600 mt-2">
+                  R$ {totalHoje.toFixed(2)}
+                </h2>
+              </div>
+
+              <div className="bg-white rounded-3xl shadow-xl p-6">
+                <p className="text-gray-500">Entregas</p>
+                <h2 className="text-4xl font-black text-blue-600 mt-2">
+                  {pedidos.filter((p) => p.tipo === "Entrega").length}
+                </h2>
+              </div>
+
+            </div>
+
+            <div className="bg-white rounded-3xl shadow-xl p-6">
+              <h2 className="text-2xl font-bold text-orange-700 mb-5">
+                Pedidos em andamento
+              </h2>
+
+              <div className="space-y-4">
+
+                {pedidos.length === 0 && (
+                  <p className="text-gray-500">
+                    Nenhum pedido ainda.
+                  </p>
+                )}
+
+                {pedidos.map((pedido) => (
+                  <div
+                    key={pedido.id}
+                    className="border-2 border-orange-100 rounded-3xl p-5"
+                  >
+                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+
+                      <div>
+                        <h3 className="text-2xl font-bold text-orange-700">
+                          {pedido.cliente}
+                        </h3>
+
+                        <p className="text-gray-600 mt-2">
+                          🍛 {pedido.almoco}
+                        </p>
+
+                        <p className="text-gray-600">
+                          🚚 {pedido.tipo}
+                        </p>
+
+                        <p className="text-gray-600">
+                          💳 {pedido.pagamento}
+                        </p>
+
+                        <p className="font-bold text-green-600 mt-2">
+                          Total: R$ {pedido.total.toFixed(2)}
+                        </p>
+
+                        <p className="text-sm text-gray-500 mt-1">
+                          {pedido.horario}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-col gap-3">
+
+                        <select
+                          value={pedido.status}
+                          onChange={(e) =>
+                            atualizarStatus(pedido.id, e.target.value)
+                          }
+                          className="border-2 border-orange-200 rounded-2xl p-3"
+                        >
+                          <option>Em preparo</option>
+                          <option>Pronto</option>
+                          <option>Saiu para entrega</option>
+                          <option>Finalizado</option>
+                        </select>
+
+                        <button
+                          onClick={() => {
+                            const texto = `🍛 PEDIDO - SANDRA REFEIÇÕES
+
+👤 Cliente: ${pedido.cliente}
+🍽️ ${pedido.almoco}
+🚚 ${pedido.tipo}
+💳 ${pedido.pagamento}
+💰 Total: R$ ${pedido.total.toFixed(2)}
+📌 Status: ${pedido.status}`;
+
+                            navigator.clipboard.writeText(texto);
+
+                            alert('Pedido copiado! Agora é só colar no WhatsApp.');
+                          }}
+                          className="bg-green-500 hover:bg-green-600 text-white font-bold p-4 rounded-2xl"
+                        >
+                          Copiar Pedido
+                        </button>
+
+                        <button
+                          onClick={() => imprimirPedido(pedido)}
+                          className="bg-blue-500 hover:bg-blue-600 text-white font-bold p-4 rounded-2xl"
+                        >
+                          Imprimir Pedido
+                        </button>
+
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}
